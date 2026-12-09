@@ -129,21 +129,29 @@ impl Band {
     }
 }
 pub fn rule(text: &str) -> &'static str {
-    if text.contains("Shanghai Pudong International Airport (ZSPD)")
-        && text.contains("SPECI")
-        && text.contains("hourly temperature remark")
-        && text.contains("next higher whole degree")
-        && text.contains("lowest bracket")
-    {
-        "awc-metar-v1"
-    } else if text.contains("Wunderground")
-        && text.contains("Shanghai Pudong International Airport Station")
-        && text.contains("whole degrees Celsius")
-    {
-        "wu-final-v1"
-    } else {
-        "unknown"
+    // Only the market date and the matching AWC query date vary between days.
+    fn canonical(text: &str) -> Option<String> {
+        let clean = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let (prefix, rest) = clean.split_once(" on ")?;
+        let (date_text, body) = rest.split_once(". ")?;
+        let date = NaiveDate::parse_from_str(date_text, "%d %b '%y").ok()?;
+        Some(format!(
+            "{prefix} on DATE. {}",
+            body.replace(&format!("&date={date}T"), "&date=DATET")
+        ))
     }
+    let Some(actual) = canonical(text) else {
+        return "unknown";
+    };
+    for (template, id) in [
+        (include_str!("../fixtures/awc-rule.txt"), "awc-metar-v1"),
+        (include_str!("../fixtures/wu-rule.txt"), "wu-final-v1"),
+    ] {
+        if canonical(template).as_ref() == Some(&actual) {
+            return id;
+        }
+    }
+    "unknown"
 }
 pub fn bands(event: &Value) -> Result<(Vec<Band>, String)> {
     let ms = event["markets"].as_array().context("missing markets")?;

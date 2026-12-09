@@ -3,9 +3,9 @@ mod domain;
 mod engine;
 mod feeds;
 mod paper;
-mod report;
 #[cfg(test)]
 mod regression;
+mod report;
 mod store;
 mod web;
 use anyhow::Result;

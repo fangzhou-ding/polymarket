@@ -1,6 +1,25 @@
 # Polymarket 上海天气市场预测系统
 
-**程序设计与开发计划 v0.3　｜　待审核　｜　2026-12-09**
+**开发基线 v1.0　｜　Rust 本地部署　｜　2026-12-10**
+
+### 运行项目
+
+在项目根目录运行下列命令。需要 Rust 工具链和对应的 C 编译器。Windows 可使用 Rust MSVC 和 Visual Studio C++ Build Tools；本机部署使用 Rust GNU 和 MinGW。首次构建会下载 Cargo.lock 锁定的依赖。
+
+```powershell
+cargo test --locked
+cargo run --release --locked -- serve
+```
+
+浏览器打开 `http://127.0.0.1:18792/` 查看在线模拟，看板右侧列出每个数据源的状态与最后成功时间。离线示例在 `/demo`。原始记录、盘口事件、决策快照与模拟流水存入 `data/shanghai.sqlite`。下列命令验证指定日期的快照、生成 CSV 以及导出 Parquet。导出 Parquet 时需要 DuckDB CLI 位于 PATH 或 `.tools/duckdb.exe`。
+
+```powershell
+cargo run --release --locked -- replay --date 2026-12-09
+cargo run --release --locked -- report --from 2026-12-09 --to 2026-12-10
+cargo run --release --locked -- export --from 2026-12-09 --to 2026-12-10
+```
+
+关闭默认服务后，可从根目录运行 `scripts/deploy.ps1` 将已构建的发行版部署为隐藏的本机进程。公开接口通过 REST 和 WebSocket 接入，在线账本使用 SQLite 事务。下文保留设计与验收目标。当前回放能查看归档决策、核查时间隔离与概率和并生成归档摘要。校准样本按真实市场日积累，达到配置门槛前只展示模型估值。
 
 首版研究上海每日最高气温合约。系统用机场实况和集合预报估计各温度档的结算概率，按卖盘判断是否值得买入，再按买盘判断已有头寸应继续持有、部分卖出还是全部卖出。前向模拟检验两个问题：机场实况能否提供可成交的价格优势，以及结算前平仓能否改善同一批入场交易的风险调整后收益。
 
