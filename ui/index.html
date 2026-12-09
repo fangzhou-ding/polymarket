@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上海最高气温 · 市场观察台</title>
+  <style>
+    :root {color-scheme:light;--ink:#132e31;--soft:#52696a;--line:#d8e3df;--paper:#fff;--teal:#036a60;--light:#e7f4ee;--warm:#9a5426;--mono:"IBM Plex Mono",Consolas,monospace}
+    * {box-sizing:border-box} html {scroll-behavior:smooth} body {margin:0;background:#f3f6f3;color:var(--ink);font:15px/1.55 Inter,"Microsoft YaHei","PingFang SC",sans-serif}
+    button,select,input {font:inherit} button,select {cursor:pointer} button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible {outline:3px solid #c18636;outline-offset:3px}
+    header {background:#103c3c;color:white} .top,.wrap {max-width:1440px;margin:auto;padding:0 clamp(16px,4vw,64px)}
+    .top {min-height:60px;display:flex;align-items:center;gap:38px}.brand {display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+    .mark {display:inline-flex;align-items:flex-end;gap:3px;height:19px}.mark i {background:#8ad9b7;width:4px;border-radius:1px}.mark i:nth-child(1){height:8px}.mark i:nth-child(2){height:13px}.mark i:nth-child(3){height:19px}
+    nav {display:flex;gap:24px} nav a {color:#d7eae2;text-decoration:none;font-size:13px} nav a:hover {color:white;text-decoration:underline}
+    .mode {margin-left:auto;color:#ffdf9d;border:1px solid #847956;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
+    .intro {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 22px}
+    h1,h2,h3,p {margin:0} h1 {font-size:clamp(26px,3vw,40px);letter-spacing:-.045em;line-height:1.25}
+    .muted,small {color:var(--soft)} .intro p {margin-top:6px;font-size:14px} select {background:white;border:1px solid #b5c9c3;color:var(--ink);border-radius:5px;padding:7px 9px}
+    .selector {display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+    .grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:18px;align-items:start}
+    .col {display:grid;gap:18px;min-width:0}.panel {background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 24px;min-width:0;scroll-margin-top:12px}
+    .panel h2 {font-size:19px;letter-spacing:-.035em}.heading {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .station,.unit {font-family:var(--mono);color:var(--soft);font-size:12px}.values {display:flex;align-items:flex-end;gap:25px;margin:17px 0 8px}
+    .temp {font:600 43px/1 var(--mono);letter-spacing:-.08em}.temp small {font:400 17px/1 var(--mono);margin-left:5px}.latest {font-size:13px;color:var(--soft)}
+    .legend {display:flex;gap:19px;flex-wrap:wrap;color:var(--soft);font-size:12px;margin:6px 0 0}.legend span:before {content:"";display:inline-block;width:17px;margin-right:6px;vertical-align:middle;border-top:3px solid var(--teal)}.legend span+span:before {border-top:2px dashed #ad7037}
+    canvas {display:block;width:100%;height:167px}.note {font-size:13px;color:var(--soft);line-height:1.6}.chartnote {margin-top:6px}
+    .sides,.shortcuts {display:flex;gap:4px}.sides {border:1px solid var(--line);border-radius:5px;padding:2px}
+    button {border:1px solid var(--line);border-radius:4px;background:white;color:var(--ink);padding:3px 9px;font-size:13px}
+    .sides button {border:0}.sides button[aria-pressed=true],.shortcuts button[aria-pressed=true] {background:var(--teal);color:white}
+    .scroll {overflow:auto}table {width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+    th,td {text-align:right;padding:8px 5px;border-bottom:1px solid #e7eeeb;white-space:nowrap}th {font-size:12px;color:var(--soft);font-weight:500}
+    th:first-child,td:first-child {text-align:left}.rowbtn {border:0;background:transparent;padding:3px 5px;font-size:14px;font-weight:650;color:var(--teal)}
+    tr.selected {background:#edf6f0}.barcell {position:relative;min-width:75px}.prob {display:inline-block;width:36px;height:5px;background:#dce9e1;vertical-align:middle;margin-right:7px}.prob i {height:100%;display:block;background:var(--teal)}
+    .more {border:0;padding:5px 0;color:var(--teal);margin:4px 0}.detail {border-top:1px solid var(--line);padding-top:10px;color:var(--soft);font-size:13px}
+    .position {border-top:3px solid var(--teal)}.asset {border:1px solid #bccdc8;color:var(--teal);padding:2px 7px;border-radius:4px;font:600 13px var(--mono)}
+    .rec {background:var(--light);padding:15px 17px;border-radius:6px;margin:14px 0}.rec b {display:block;font-size:22px;color:#075e50}.rec p {font-size:13px;color:#375e51;margin-top:3px}
+    .controls {display:grid;gap:10px}.control {display:flex;align-items:center;justify-content:space-between;gap:8px}.control label,.control .label {font-size:14px;font-weight:600}
+    input[type=range] {width:100%;margin:0;accent-color:var(--teal)}output {font:600 15px var(--mono)}
+    .shortcuts button {flex:1}.numbers {margin:14px 0 0}.numbers div {display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e6eeea;padding:5px 0}
+    .numbers dt {font-size:13px;color:var(--soft)}.numbers dd {margin:0;font:600 14px/1.55 var(--mono)}
+    .gain {color:var(--teal)}.loss {color:#964d28}.evidence {margin:18px 0 32px}.evidence summary {cursor:pointer;font-weight:650} .evidence p {margin:9px 0;font-size:14px}
+    code {font:13px/1.5 var(--mono);overflow-wrap:anywhere}.warn {background:#fff2df;color:#764711}.posmeta {font-size:13px;color:var(--soft);margin-top:4px}
+    @media(max-width:850px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(285px,1fr)}.panel{padding:16px}.top,.wrap{padding-inline:16px}.prob{display:none}}
+    @media(max-width:700px){.grid{display:flex;flex-direction:column}.col{display:contents}.panel{width:100%}#weather{order:0}#position{order:1}#market{order:2}.top{gap:16px;min-height:52px}nav{gap:10px}nav a{font-size:12px}.intro{align-items:flex-start;flex-direction:column;margin:18px 0 14px}.mode{font-size:11px}.evidence{margin:16px 0}.values{gap:14px}.top .brand{gap:6px}.prob{display:inline-block;width:24px}}
+    @media(max-width:390px){nav{gap:6px}.top{gap:8px}.brand{font-size:13px}.mode{padding:2px 5px}.prob{display:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>市场观察台</div>
+  <nav aria-label="页面导航"><a href="#weather">天气</a><a href="#market">盘口</a><a href="#position">持仓</a></nav><span class="mode">离线示例</span></div></header>
+<main class="wrap">
+  <div class="intro"><div><h1>上海最高气温</h1><p class="muted">2026 年 12 月 9 日　／　浦东国际机场　／　上海时间</p></div>
+    <label class="selector">回放快照<select id="snapshot"><option value="noon">12:00　午间观测</option><option value="pm" selected>14:00　午后观测</option><option value="gap">14:05　盘口断档</option></select></label></div>
+  <div class="grid"><div class="col">
+    <section class="panel" id="weather"><div class="heading"><h2>机场气温走势</h2><span class="station">ZSPD</span></div>
+      <div class="values"><div class="temp"><span id="currentTemp"></span><small>°C</small></div><div class="latest" id="tempInfo"></div></div>
+      <canvas id="chart" role="img" aria-label="示例机场观测和集合均温曲线"></canvas><div class="legend"><span>机场例行观测</span><span>集合预报均温</span></div>
+      <p class="note chartnote" id="weatherNote"></p>
+    </section>
+    <section class="panel" id="market"><div class="heading"><h2>温度档盘口</h2><div class="sides" aria-label="结果方向"><button id="yes">YES</button><button id="no">NO</button></div></div>
+      <p class="note">报价单位为美分/份。选择温度档可查看入场估值。</p>
+      <div class="scroll"><table><thead><tr><th>温度档</th><th>模型概率</th><th>最优买价</th><th>最优卖价</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <button class="more" id="more" aria-expanded="false"></button><p class="detail" id="detail" aria-live="polite"></p>
+    </section></div>
+    <aside class="panel position" id="position"><div class="heading"><h2>持仓判断</h2><span class="asset">14°C YES</span></div>
+      <p class="posmeta">持有 20 份　／　含费成本 32¢/份</p>
+      <div class="rec" id="rec" role="status"><b id="action"></b><p id="reason"></p></div>
+      <div class="controls">
+        <div class="control"><label for="risk">风险权重 λ</label><select id="risk"><option value="0">0　仅比较期望</option><option value="0.15" selected>0.15　计划默认</option><option value="0.3">0.30　更重视风险</option></select></div>
+        <div class="control"><label for="qty">试算卖出数量</label><output id="qtyOut" for="qty"></output></div>
+        <input id="qty" type="range" min="0" max="20" value="8" step="1">
+        <div class="shortcuts"><button data-q="0">持有</button><button data-q="8">卖 8 份</button><button data-q="20">全卖</button></div>
+      </div>
+      <dl class="numbers" aria-live="polite">
+        <div><dt>预计卖出净回款</dt><dd id="proceeds"></dd></div><div><dt>成交后可锁定利润</dt><dd id="profit"></dd></div>
+        <div><dt>剩余持仓</dt><dd id="left"></dd></div><div><dt>整笔最差结算盈亏</dt><dd id="worst"></dd></div>
+        <div><dt>持有评分 → 试算评分（美元）</dt><dd id="scores"></dd></div>
+      </dl><p class="note" id="trial"></p>
+    </aside>
+  </div>
+  <details class="panel evidence" id="evidence"><summary>查看判断依据与数据时间</summary>
+    <p id="raw"></p><p id="book"></p><p>示例成交成本假设为每份 1 美分，合计包含卖方费用及延迟预留。模型、盘口与报文均为虚构快照。试算不会改变示例持仓。</p>
+    <p>评分取“各结算情形的平均价值 − 风险权重 × 价值标准差”。仅当卖出预计盈利且评分改善超过 1 美分/拟卖份时，才显示卖出建议。</p>
+  </details>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const inventory = 20, cost = 32, friction = 1;
+const labels = ['≤6°C','7°C','8°C','9°C','10°C','11°C','12°C','13°C','14°C','15°C','≥16°C'];
+// Quotes are independent bid/ask pairs for YES and NO, in cents. Null is an empty side.
+const lowQuote = [null,1,99,null];
+const noon = {
+  time:'12:00', hour:12, temps:[9.1,10.2,11.4,12.1,12.8],
+  forecast:[9.3,10.3,11.3,12,12.6,13.1,13.4,13.5,13.2,12.6,12.1],
+  probs:[0,0,0,0,0,0,0,20,46,28,6], quotes:[...[...Array(7)].map(()=>lowQuote),[18,23,77,82],[30,34,66,70],[26,29,71,74],[5,8,92,95]],
+  bids:[[30,8],[28,12]], report:'ZSPD 090400Z 04004MPS 9999 SCT030 13/07 Q1020 RMK T01280070'
+};
+const pm = {
+  time:'14:00', hour:14, temps:[9.1,10.2,11.4,12.1,12.8,13.4,13.8],
+  forecast:[9.3,10.3,11.3,12,12.6,13.1,13.4,13.6,13.4,12.8,12.1],
+  probs:[0,0,0,0,0,0,0,0,70,25,5], quotes:[...[...Array(8)].map(()=>lowQuote),[66,68,32,34],[24,27,73,76],[5,7,93,95]],
+  bids:[[66,8],[63,12]], report:'ZSPD 090600Z 04004MPS 9999 SCT030 14/08 Q1020 RMK T01380080'
+};
+const snapshots = {noon,pm,gap:{...pm,time:'14:05',bids:[],gap:true}};
+let side = 'YES', selected = 8, expanded = false;
+const snap = () => snapshots[el('snapshot').value];
+const money = cents => '$' + (cents/100).toFixed(2);
+const signed = cents => (cents < -0.001 ? '−' : cents > 0.001 ? '+' : '') + money(Math.abs(cents));
+const quote = n => n === null ? '—' : n + '¢';
+function scenario(s, requested, lambda) {
+  let sold = 0, net = 0;
+  for (const [bid, size] of s.bids) {
+    const take = Math.min(requested - sold, size);
+    net += take * (bid - friction); sold += take;
+  }
+  const left = inventory - sold, p = s.probs[8]/100;
+  const score = net + left*100*(p - lambda*Math.sqrt(p*(1-p)));
+  return {sold,net,left,score,profit:net-sold*cost,worst:net-inventory*cost};
+}
+function displayPosition() {
+  const s = snap(), lambda = Number(el('risk').value), q = Number(el('qty').value);
+  const hold = scenario(s,0,lambda), trial = scenario(s,q,lambda);
+  let best = hold;
+  for (let size=1;size<=inventory;size++) {
+    const offer = scenario(s,size,lambda);
+    if (offer.sold===size && offer.profit>0 && offer.score-hold.score>size+1e-8 && offer.score>best.score) best=offer;
+  }
+  el('rec').classList.toggle('warn',!!s.gap);
+  el('action').textContent=s.gap?'暂停卖出判断':best.sold===0?'继续持有':best.sold===inventory?'可全部卖出':'可部分卖出 '+best.sold+' 份';
+  el('reason').textContent=s.gap?'14:05 盘口断档。等待完整买盘快照恢复后重新评估。':best.sold?'按买盘深度估算，评分比持有高 '+money(best.score-hold.score)+'，预计可锁定 '+money(best.profit)+'。':'当前净买价与风险权重下，没有卖出数量同时满足盈利及评分门槛。';
+  el('qtyOut').textContent=q+' 份'; el('qty').disabled=!!s.gap;
+  for(const b of document.querySelectorAll('[data-q]')) { b.disabled=!!s.gap; b.setAttribute('aria-pressed',Number(b.dataset.q)===q); }
+  el('proceeds').textContent=s.gap?'待报价':money(trial.net);
+  el('profit').textContent=s.gap?'待报价':signed(trial.profit);
+  el('profit').className=trial.profit<0?'loss':'gain';
+  el('left').textContent=(s.gap?inventory:trial.left)+' 份';
+  el('worst').textContent=signed(s.gap?hold.worst:trial.worst);
+  el('scores').textContent=(hold.score/100).toFixed(2)+' → '+(s.gap?'待报价':(trial.score/100).toFixed(2));
+  el('trial').textContent=s.gap?'剩余持仓与最差盈亏按尚未卖出计算。':'试算假设按当前深度成交。最差情形为 14°C YES 最终兑付为零。';
+}
+function displayMarket() {
+  const s=snap(), isYes=side==='YES';
+  el('yes').setAttribute('aria-pressed',isYes); el('no').setAttribute('aria-pressed',!isYes);
+  const body=el('rows');body.replaceChildren();
+  labels.forEach((label,i)=>{
+    if(!expanded && i<7) return;
+    const p=isYes?s.probs[i]:100-s.probs[i], pair=s.quotes[i], offset=isYes?0:2;
+    const row=body.insertRow();row.className=i===selected?'selected':'';
+    const button=document.createElement('button');button.className='rowbtn';button.textContent=label;button.setAttribute('aria-pressed',i===selected);
+    button.onclick=()=>{selected=i;displayMarket();el('rows').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    row.insertCell().append(button);
+    const prob=row.insertCell();prob.className='barcell';prob.innerHTML='<span class="prob" aria-hidden="true"><i style="width:'+p+'%"></i></span>'+p+'%';
+    row.insertCell().textContent=s.gap?'断档':quote(pair[offset]);row.insertCell().textContent=s.gap?'断档':quote(pair[offset+1]);
+  });
+  el('more').textContent=expanded?'收起低温档 ↑':'展开全部 11 档 ↓';el('more').setAttribute('aria-expanded',expanded);
+  const p=isYes?s.probs[selected]:100-s.probs[selected], ask=s.quotes[selected][isYes?1:3];
+  const lower=Math.max(0,p-4);
+  el('detail').textContent=labels[selected]+' '+side+'　'+(s.gap?'盘口断档，暂停入场估值。':ask===null?'卖盘为空，无法估算可买价格。':'示例保守概率 '+lower+'%，按最优卖价 '+ask+'¢ 试买 1 份并预留 1¢ 成本，净优势 '+(lower-ask-1).toFixed(0)+'¢/份。') ;
+}
+function drawChart() {
+  const canvas=el('chart'), s=snap(), width=canvas.clientWidth, height=canvas.clientHeight;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const x=h=>31+(h-8)*(width-48)/10, y=t=>12+(15-t)*(height-40)/7;
+  ctx.font='11px Consolas, monospace';ctx.fillStyle='#52696a'; ctx.lineWidth=1;
+  for(const t of [9,11,13,15]) { ctx.strokeStyle='#e3eae6';ctx.beginPath();ctx.moveTo(x(8),y(t));ctx.lineTo(x(18),y(t));ctx.stroke();ctx.fillText(t+'°',1,y(t)+4); }
+  for(const h of [8,10,12,14,16,18]) {ctx.textAlign='center';ctx.fillText(String(h).padStart(2,'0'),x(h),height-4);}
+  function line(values,color,dashes) {
+    ctx.strokeStyle=color;ctx.lineWidth=2.6;ctx.setLineDash(dashes);ctx.beginPath();
+    values.forEach((v,i)=>i?ctx.lineTo(x(i+8),y(v)):ctx.moveTo(x(8),y(v)));ctx.stroke();ctx.setLineDash([]);
+  }
+  line(s.forecast,'#ab6c35',[5,4]);line(s.temps,'#036a60',[]);
+  ctx.fillStyle='#036a60';for(const [i,t] of s.temps.entries()){ctx.beginPath();ctx.arc(x(i+8),y(t),i===s.temps.length-1?4.2:2.4,0,Math.PI*2);ctx.fill();}
+  canvas.setAttribute('aria-label','示例机场气温从 08:00 的 '+s.temps[0]+' 升到 '+s.hour+':00 的 '+s.temps.at(-1)+' 摄氏度，集合预报延伸至 18:00。');
+}
+function displayAll() {
+  const s=snap(), last=s.temps.at(-1);
+  el('currentTemp').textContent=last.toFixed(1);el('tempInfo').textContent=s.hour+':00 观测　／　日内已观测最高 '+Math.max(...s.temps).toFixed(1)+'°C';
+  el('weatherNote').textContent='按示例合约取整，当前已达到 '+Math.floor(last+0.5)+'°C 档。结算还取决于当日余下的例行观测。';
+  el('raw').textContent='示例 METAR（'+s.hour+':00 上海时间）　'+s.report;
+  el('book').textContent=s.gap?'盘口状态：14:05 连接中断，最近完整快照 14:00。':'盘口时间 '+s.time+'　／　14°C YES 买盘深度 '+s.bids.map(([bid,size])=>bid+'¢ × '+size+' 份').join('，')+'。';
+  drawChart();displayMarket();displayPosition();
+}
+el('snapshot').onchange=displayAll;el('risk').onchange=displayPosition;el('qty').oninput=displayPosition;
+for(const b of document.querySelectorAll('[data-q]')) b.onclick=()=>{el('qty').value=b.dataset.q;displayPosition();};
+el('yes').onclick=()=>{side='YES';displayMarket();};el('no').onclick=()=>{side='NO';displayMarket();};
+el('more').onclick=()=>{expanded=!expanded;if(!expanded && selected<7) selected=8;displayMarket();};
+new ResizeObserver(drawChart).observe(el('chart'));displayAll();
+</script>
+</body>
+</html>

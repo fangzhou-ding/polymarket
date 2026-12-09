@@ -1,0 +1,21 @@
+bind = "127.0.0.1:18792"
+database = "data/shanghai.sqlite"
+station = "ZSPD"
+obs_seconds = 60
+forecast_seconds = 900
+market_seconds = 300
+book_seconds = 30
+snapshot_seconds = 30
+max_obs_minutes = 120
+forecast_max_hours = 12
+calibration_days = 60
+initial_cash = 1000
+order_budget = 10
+day_limit = 30
+total_limit = 60
+entry_edge = 0.02
+exit_edge = 0.01
+risk_weight = 0.15
+delay_seconds = 2
+latency_cost = 0.003
+

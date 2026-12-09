@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上海天气市场 · 实时观察台</title><link rel="stylesheet" href="/live.css">
+<style>
+.top a{color:#ddf2eb}.mode{color:#c8f5d8;border-color:#668c79}.controlsBar{display:flex;gap:8px;flex-wrap:wrap}.controlsBar label{font-size:12px;color:var(--soft);display:grid;gap:2px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}.summary div{background:white;padding:13px 17px}.summary span{display:block;color:var(--soft);font-size:12px}.summary b{font:600 21px/1.5 var(--mono);color:var(--ink)}
+#market td,#market th{padding:7px 5px}.tag{background:#eef4ee;border-radius:4px;padding:2px 7px;color:var(--teal);font-size:12px}
+#healthData{display:grid;gap:7px;margin:12px 0}.healthRow{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);font-size:13px;padding-bottom:5px}.healthRow small{text-align:right}.healthRow b{min-width:70px}.evidence pre{white-space:pre-wrap;max-height:260px;overflow:auto;font:13px/1.6 Inter,"Microsoft YaHei",sans-serif;color:var(--soft)}
+.btnlink{display:inline-block;text-decoration:none;color:var(--teal);border:1px solid var(--line);padding:4px 10px;border-radius:4px;font-size:13px}.subsection{margin-top:12px}.statusline{padding:8px 12px;background:#fff5df;color:#754c13;margin:0 0 12px;border-radius:5px}.panel small{display:block}.hide{display:none!important}.detailgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.detailgrid div{background:#f4f7f3;padding:7px 9px;font-size:13px}.panel a{color:var(--teal)}.grid .panel h3,.evidence h3{font-size:15px;margin:13px 0 5px}.nowrap{white-space:nowrap}.sides button.active{color:white;background:var(--teal)}
+@media(max-width:700px){.summary{grid-template-columns:repeat(2,1fr)}.top{flex-wrap:wrap;gap:7px}.top nav a{font-size:11px}.grid>.col:first-child .panel:nth-child(2){order:2}.grid>.col:last-child .panel:nth-child(2){order:3}.grid .col{display:contents}.summary div{padding:9px 12px}.heading{flex-wrap:wrap}.controlsBar select{max-width:175px}}
+</style></head><body>
+<header><div class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>市场观察台</div><nav aria-label="页面导航"><a href="#weather">天气</a><a href="#market">盘口</a><a href="#position">持仓</a><a href="#audit">复盘</a></nav><span class="mode" id="mode">正在连接</span></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>上海最高气温</h1><p class="muted">上海浦东国际机场　／　ZSPD　／　上海时间</p></div><div class="controlsBar"><label>市场日<select id="day"></select></label><label>决策时点<select id="time"><option value="">最新快照</option></select></label></div></div>
+<p id="notice" class="statusline" role="status">正在读取本机归档…</p>
+<div class="summary"><div><span>日内已观测最高</span><b id="peak">—</b></div><div><span>模型概率最高的档位</span><b id="leader">—</b></div><div><span>模型校准进度</span><b id="samples">—</b></div><div><span>模拟账户现金</span><b id="cash">—</b></div></div>
+<div class="grid"><div class="col">
+<section class="panel" id="weather"><div class="heading"><h2>机场气温走势</h2><span class="station" id="stationtime">ZSPD</span></div><canvas id="chart" role="img" aria-label="机场实况与集合预报逐时气温"></canvas><div class="legend"><span>机场例行观测</span><span>集合预报均温</span></div><p id="models" class="note chartnote"></p></section>
+<section class="panel" id="market"><div class="heading"><h2>温度档盘口</h2><div class="sides"><button id="yes">YES</button><button id="no">NO</button></div></div><p class="note">报价为美分/份。点击温度档查看买卖深度和估值依据。</p>
+<div class="scroll"><table><thead><tr><th>温度档</th><th>模型概率</th><th>买价</th><th>卖价</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></div><div id="detail" class="detail" aria-live="polite"></div></section>
+</div><div class="col">
+<section class="panel position" id="position"><div class="heading"><h2>模拟持仓</h2><span class="asset">USD</span></div><div class="rec" id="rec"><b id="action">读取账本</b><p id="reason"></p></div>
+<div id="posControls" class="controls hide"><label>持有资产 <select id="asset"></select></label><label>试算卖出数量 <input id="qty" type="number" min="0" step="1" value="0"></label><label>风险权重 <select id="risk"><option value="0">0</option><option value="0.15" selected>0.15</option><option value="0.30">0.30</option></select></label><p id="trial" class="note"></p></div>
+<dl class="numbers" id="account"></dl><p class="note"><a href="/demo">用独立示例试算部分平仓</a></p></section>
+<section class="panel" id="health"><div class="heading"><h2>采集状态</h2><span class="station">本机服务</span></div><div id="healthData"></div><p class="note" id="archive"></p></section>
+</div></div>
+<section class="panel evidence" id="audit"><div class="heading"><h2>结算与复盘</h2><a id="csv" href="/api/report.csv" class="btnlink">导出日报 CSV</a></div>
+<p id="settle"></p><div class="detailgrid" id="pair"></div><h3>模拟成交流水</h3><p id="fillInfo" class="note"></p><div id="fillRows" class="scroll"></div>
+<details class="subsection"><summary>观测、预报批次与结算规则</summary><p id="refs"></p><pre id="raw"></pre><pre id="rules"></pre></details></section>
+</main><script src="/live.js"></script></body></html>
