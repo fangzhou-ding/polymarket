@@ -174,6 +174,42 @@ pub async fn serve(app: App, listener: tokio::net::TcpListener) -> anyhow::Resul
             }),
         )
         .route("/api/health", get(health))
+        .merge(crate::desk::routes())
+        .route(
+            "/tails",
+            get(|| async { Html(include_str!("../ui/tails.html")) }),
+        )
+        .route(
+            "/api/tails",
+            get(|State(app): State<App>| async move {
+                respond(crate::tails::current(
+                    &app.db.lock().unwrap(),
+                    now(),
+                    app.cfg.snapshot_seconds,
+                ))
+            }),
+        )
+        .route(
+            "/api/tails/history",
+            get(|State(app): State<App>| async move {
+                respond(crate::tails::history(&app.db.lock().unwrap(), now()))
+            }),
+        )
+        .route(
+            "/aviation",
+            get(|| async { Html(include_str!("../ui/aviation.html")) }),
+        )
+        .route(
+            "/api/aviation",
+            get(
+                |State(app): State<App>, Query(params): Query<Params>| async move {
+                    respond(crate::aviation::recent(
+                        &app.db.lock().unwrap(),
+                        params.day.as_deref(),
+                    ))
+                },
+            ),
+        )
         .route("/api/snapshot", get(snapshot))
         .route("/api/timeline", get(times))
         .route("/api/trial", get(trial))

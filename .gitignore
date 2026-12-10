@@ -3,4 +3,5 @@
 /data/
 /runtime/
 /reports/
+__pycache__/
 

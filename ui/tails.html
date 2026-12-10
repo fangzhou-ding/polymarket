@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明日全部温度档 · 低价策略</title><link rel="stylesheet" href="/live.css">
+<style>
+.wrap{max-width:1080px}.panel{margin:16px 0}.strategy-nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.strategy-nav a{color:var(--teal)}.strategy-nav [aria-current]{font-weight:bold}.scroll{overflow-x:auto}th,td{white-space:nowrap}input{width:7em}output{font-weight:bold}#sample-table{max-height:350px}caption{text-align:left}p{line-height:1.6}
+</style></head><body><main class="wrap">
+<nav class="strategy-nav" aria-label="策略选择"><a href="/">常规天气策略</a><a href="/tails" aria-current="page">低价策略 · 明日全部温度档</a><a href="/desk">订单簿</a></nav>
+<h1>明日全部温度档</h1><p>上海浦东机场 · 各个最高温档的 YES 卖盘。目标价 <b>0.1 美分/份</b>，100 份本金 <b>$0.10</b>，命中兑付 <b>$100</b>。</p>
+<section class="panel"><h2>各档盘口</h2><p id="stamp" role="status">读取快照中…</p><div class="scroll"><table><thead><tr><th>温度档</th><th>买一 / 卖一（美分/份）</th><th>目标价卖量（份）</th><th>集合预报频率</th><th>模型与盘口</th><th>100 份报价检查</th><th>1,000 份深度</th></tr></thead><tbody id="quotes"></tbody></table></div>
+<p class="muted">集合预报频率来自两个模型，0% 表示成员中没有出现。买单立即吃单通常需要至少 $1 本金，此价格对应 1,000 份。挂单还需等对手方成交。</p></section>
+<section class="panel"><h2>100 份盈亏试算</h2><p>假设按目标价一次成交，持有到结算。<label>吃单费率系数 <input id="fee" type="number" min="0" max="1" step="0.001" value="0.01"></label> <label>假设命中率（%） <input id="chance" type="number" min="0" max="100" step="0.01" value="0.10"></label></p><p><output id="payoff" aria-live="polite"></output></p></section>
+<section class="panel"><h2>本机 13:00 盘口复盘</h2><p>每天北京时间 13:00 起一分钟内取第一份归档。查看次日每个温度档的 YES 卖量，符合 100 份报价条件的档位在平台结算后计入模拟盈亏。</p><p id="counts" role="status">读取历史中…</p><div class="scroll" id="sample-table"><table><thead><tr><th>市场日</th><th>温度档</th><th>报价检查</th><th>结算</th><th>模拟净盈亏</th></tr></thead><tbody id="samples"></tbody></table></div></section>
+</main><script>
+const offline = null;
+const element = id => document.getElementById(id);
+const dollars = value => '$' + value.toFixed(5);
+const clock = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function row(parent, values) {
+  const next = parent.insertRow();
+  for (const value of values) next.insertCell().textContent = value;
+}
+function calculator() {
+  const rate = element('fee').valueAsNumber;
+  const percent = element('chance').valueAsNumber;
+  if (!(rate >= 0 && rate <= 1 && percent >= 0 && percent <= 100)) {
+    element('payoff').textContent = '请输入有效的费率和命中率。';
+    return;
+  }
+  const fee = Math.round(0.1 * rate * 0.999 * 100000) / 100000;
+  const cost = 0.10 + fee;
+  element('payoff').textContent = `含费成本 ${dollars(cost)} ｜ 命中净赚 ${dollars(100-cost)} ｜ 落空亏 ${dollars(cost)} ｜ 回本命中率 ${cost.toFixed(5)}% ｜ 每笔期望 ${dollars(percent-cost)}`;
+}
+async function get(path) {
+  const response = await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+async function refreshQuotes() {
+  const body = element('quotes');
+  try {
+    const data = offline ? offline.quotes : await get('/api/tails');
+    body.replaceChildren();
+    element('stamp').textContent = (offline ? '离线导出 · ' : '') + (data.recent ? `市场日 ${data.day} · 北京时间 ${clock.format(data.at)} 快照` : `市场日 ${data.day} · 缺少新鲜快照`);
+    for (const tail of data.rows) {
+      const cents = price => price == null ? '—' : (100*price).toFixed(2);
+      row(body,[tail.label, `${cents(tail.bid)} / ${cents(tail.ask)}`, tail.depth.toFixed(2), tail.raw == null ? '预报缺失' : (100*tail.raw).toFixed(2)+'%', tail.model_view, tail.status, tail.quoted ? (tail.depth >= 1000 ? '充足' : '不足') : '—']);
+    }
+  } catch {body.replaceChildren(); element('stamp').textContent = '盘口暂时无法读取。';}
+  if (!offline) setTimeout(refreshQuotes,10000);
+}
+async function refreshHistory() {
+  const body = element('samples');
+  try {
+    const data = offline ? offline.history : await get('/api/tails/history');
+    const candidates = data.samples.filter(sample => sample.quoted);
+    const settled = candidates.filter(sample => sample.won != null);
+    const net = settled.reduce((total,sample) => total+sample.pnl,0);
+    element('counts').textContent = `最近 ${data.window_days} 个观察日，${data.missing_days} 天缺时点归档。目标报价 ${candidates.length} 档，已结算 ${settled.length} 档，命中 ${settled.filter(sample => sample.won).length} 档；已结算模拟净盈亏 ${settled.length ? dollars(net) : '待积累'}。`;
+    body.replaceChildren();
+    for (const sample of data.samples) row(body,[sample.day,sample.label,sample.status,sample.won == null ? (sample.quoted ? '待结算' : '—') : (sample.won ? '命中' : '落空'),sample.pnl == null ? '—' : dollars(sample.pnl)]);
+  } catch {body.replaceChildren(); element('counts').textContent = '本机归档暂时无法读取。';}
+  if (!offline) setTimeout(refreshHistory,60000);
+}
+element('chance').addEventListener('input',calculator);
+element('fee').addEventListener('input',calculator);
+if (offline) document.querySelector('.strategy-nav').hidden = true;
+calculator(); refreshQuotes(); refreshHistory();
+</script></body></html>

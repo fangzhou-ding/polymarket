@@ -29,6 +29,11 @@ pub fn open(path: &str) -> Result<Db> {
     CREATE TABLE IF NOT EXISTS fills(id TEXT PRIMARY KEY,book TEXT,day TEXT,ts INTEGER,action TEXT,token TEXT,qty INTEGER,amount INTEGER,fee INTEGER,pnl INTEGER);
     CREATE TABLE IF NOT EXISTS signals(id TEXT PRIMARY KEY,day TEXT,ts INTEGER,payload TEXT);
     CREATE TABLE IF NOT EXISTS coverage(day TEXT PRIMARY KEY, payload TEXT);
+    CREATE TABLE IF NOT EXISTS aviation(id INTEGER PRIMARY KEY, source TEXT NOT NULL, station TEXT NOT NULL, obs INTEGER NOT NULL, fingerprint TEXT NOT NULL, raw TEXT NOT NULL, seen INTEGER NOT NULL, upstream INTEGER, live INTEGER NOT NULL, temp REAL, UNIQUE(source,station,obs,fingerprint));
+    CREATE INDEX IF NOT EXISTS aviation_recent ON aviation(seen DESC,id DESC);
+    CREATE INDEX IF NOT EXISTS aviation_by_obs ON aviation(obs DESC,seen DESC,id DESC);
+    CREATE TABLE IF NOT EXISTS aviation_quotes(report INTEGER, offset_ms INTEGER, sampled INTEGER, payload TEXT NOT NULL, PRIMARY KEY(report,offset_ms));
+    CREATE TABLE IF NOT EXISTS manual_tickets(id TEXT PRIMARY KEY,created INTEGER NOT NULL,expires INTEGER NOT NULL,stage TEXT NOT NULL,order_json TEXT NOT NULL,receipt TEXT);
     ")?;
     Ok(Arc::new(Mutex::new(db)))
 }

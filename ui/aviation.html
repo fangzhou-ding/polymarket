@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浦东航空报文与盘口对照</title><link rel="stylesheet" href="/live.css">
+<main><p><a href="/">← 返回观察台</a></p><h1>浦东航空报文与盘口对照</h1>
+<p>时间均为北京时间。领先秒数为本机收到 AWC 的时刻减去收到同版报文的时刻，正值表示该源先到。首轮补录和中断后的首轮读取只作归档。</p>
+<label>查看市场日 <input id="day" type="date"></label><p id="health" role="status"></p><p id="updated"></p>
+<div style="overflow-x:auto"><table><thead><tr><th>观测时间</th><th>来源</th><th>本机收到</th><th>温度</th><th>领先 AWC</th><th>观测温度对应的 YES 档 · 含费模拟买入</th></tr></thead><tbody id="rows"></tbody></table></div></main>
+<script>
+const time = stamp => new Date(stamp).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+const stateNames = {late:'调度超时',no_open_market:'无已确认开放合约',no_live_book_or_fee:'缺实时盘口或费率'};
+const formatSample = sample => {
+  const {bracket,budget,quote} = sample.data;
+  const result = quote.status === 'ok' ? `${quote.shares} 份，含费均价 ${quote.avg == null ? '—' : (quote.avg*100).toFixed(2)+'¢'}` : stateNames[quote.status];
+  const payout = sample.pnl == null ? '' : ` · 到期盈亏 $${sample.pnl.toFixed(2)}`;
+  return `${sample.offset_ms/1000}s · ${bracket || '—'} · $${budget} · ${result}${payout}`;
+};
+async function refresh(){
+  try {
+    const day = document.querySelector('#day').value;
+    const [reports,health] = await Promise.all(['/api/aviation'+(day?'?day='+encodeURIComponent(day):''),'/api/health'].map(async path=>{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw Error(response.status);return response.json();}));
+    document.querySelector('#health').textContent = health.sources.filter(row=>['AWC','NOAA TXT','Skyviewor'].includes(row.source)).map(row=>`${row.source} · ${row.message}`).join('　');
+    const rows = document.querySelector('#rows'); rows.replaceChildren();
+    for(const report of reports){
+      const row=rows.insertRow();
+      const values=[time(report.obs),report.source,time(report.seen),report.temp==null?'—':report.temp+'°C',report.lead_ms==null?'—':(report.lead_ms/1000).toFixed(1)+' 秒',report.samples.map(formatSample).join('\n') || (report.live?'—':'补录')];
+      for(const value of values){const cell=row.insertCell();cell.textContent=value;cell.style.whiteSpace='pre-line';}
+      row.title=report.raw;
+    }
+    document.querySelector('#updated').textContent = `${time(Date.now())} 更新 · ${reports.length} 条最近记录`;
+  } catch(err) { document.querySelector('#updated').textContent=`读取失败 ${err.message}`; }
+  setTimeout(refresh,5000);
+}
+refresh();
+</script></html>

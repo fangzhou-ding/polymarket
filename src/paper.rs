@@ -42,6 +42,8 @@ struct Order {
     at: i64,
     due: i64,
     epoch: i64,
+    #[serde(default)]
+    budget: Option<i64>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Ledger {
@@ -166,7 +168,10 @@ fn sweep(b: &Value, o: &Order, used: &BTreeMap<String, Consumed>) -> Match {
         let Some(fee) = buy_rate(b, price) else { break };
         let key = format!("{}:{}:{}", o.token, o.buy, price);
         let used_now = used.get(&key).map(|r| r.used.min(volume)).unwrap_or(0);
-        let q = (volume - used_now).min(o.qty - fill.qty);
+        let affordable = o.budget.filter(|_| o.buy).map_or(i64::MAX, |budget| {
+            (budget - fill.gross - fill.fee).max(0) / (price + fee).max(1)
+        });
+        let q = (volume - used_now).min(o.qty - fill.qty).min(affordable);
         if q <= 0 {
             continue;
         }
@@ -291,6 +296,7 @@ fn order(v: &Value, b: &Value, yes: bool, buy: bool, qty: i64, limit: i64, delay
         at,
         due: at + delay * 1000,
         epoch: book(b, yes)["epoch"].as_i64().unwrap_or(0),
+        budget: None,
     }
 }
 fn choose(v: &Value, l: &Ledger, c: &Config) -> Option<Order> {
@@ -376,6 +382,7 @@ fn choose(v: &Value, l: &Ledger, c: &Config) -> Option<Order> {
                 max,
                 c.delay_seconds,
             );
+            o.budget = Some(budget);
             let depth = sweep(b, &o, &l.used);
             for q in (min..=depth.qty).rev() {
                 o.qty = q;
@@ -450,7 +457,12 @@ fn execute(c: &Connection, v: &Value, l: &mut Ledger, cfg: &Config, o: &Order) -
     {
         return Ok("送达超时、盘口断档或停收订单".into());
     }
-    let fill = sweep(b, o, &l.used);
+    let mut arriving = o.clone();
+    if arriving.buy {
+        let cap = cfg.order_budget * UNIT;
+        arriving.budget = Some(arriving.budget.unwrap_or(cap).min(cap));
+    }
+    let fill = sweep(b, &arriving, &l.used);
     if fill.qty == 0 {
         return Ok("限价内无深度".into());
     }
@@ -589,4 +601,17 @@ pub fn step(c: &Connection, v: &mut Value, cfg: &Config) -> Result<()> {
 }
 pub fn due(c: &Connection, cfg: &Config, ts: i64) -> Result<Option<String>> {
     Ok(load(c, cfg)?.pending.filter(|o| o.due <= ts).map(|o| o.day))
+}
+
+pub fn outstanding(c: &Connection, cfg: &Config) -> Result<BTreeSet<String>> {
+    let ledger = load(c, cfg)?;
+    Ok(ledger
+        .active
+        .pos
+        .values()
+        .chain(ledger.hold.pos.values())
+        .filter(|lot| lot.qty > 0)
+        .map(|lot| lot.day.clone())
+        .chain(ledger.pending.map(|order| order.day))
+        .collect())
 }

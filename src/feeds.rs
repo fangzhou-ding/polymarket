@@ -37,6 +37,7 @@ pub struct App {
     pub net: reqwest::Client,
     pub cfg: Arc<Config>,
     pub stream: Arc<Mutex<StreamState>>,
+    pub observation_update: Arc<tokio::sync::Notify>,
 }
 pub fn fixed(v: &Value) -> Option<i64> {
     num(v).map(|x| (x * UNIT as f64).round() as i64)
@@ -116,6 +117,7 @@ pub async fn get(app: &App, url: &str) -> Result<Value> {
         .await?)
 }
 pub async fn weather(app: App) {
+    let mut previous = None;
     loop {
         let result = async {
             let url = format!(
@@ -125,7 +127,32 @@ pub async fn weather(app: App) {
             let v = get(&app, &url).await?;
             let n = v.as_array().context("AWC 非数组")?.len();
             ensure!(n > 0, "无观测");
-            store::save_raw(&app.db, "awc", "ZSPD", now(), &v)?;
+            let received = now();
+            store::save_raw(&app.db, "awc", &app.cfg.station, received, &v)?;
+            let live = crate::aviation::continuous(previous, received, app.cfg.obs_seconds);
+            let mut changed = false;
+            for row in v.as_array().unwrap() {
+                if row["icaoId"] != app.cfg.station {
+                    continue;
+                }
+                if let (Some(seconds), Some(raw)) = (row["obsTime"].as_i64(), row["rawOb"].as_str())
+                {
+                    changed |= crate::aviation::observe(
+                        &app,
+                        "AWC",
+                        seconds * 1000,
+                        raw,
+                        received,
+                        None,
+                        live,
+                        row["metarType"] == "SPECI",
+                    )?;
+                }
+            }
+            previous = Some(received);
+            if changed {
+                app.observation_update.notify_one();
+            }
             Ok(format!("{n} 份观测"))
         }
         .await;
@@ -167,8 +194,23 @@ pub async fn markets(app: App) {
     loop {
         let mut ids = BTreeSet::new();
         let mut errors = Vec::new();
-        for delta in -2..=3 {
-            let day = days(now(), delta);
+        let mut market_days = (-2..=3)
+            .map(|delta| days(now(), delta))
+            .collect::<BTreeSet<_>>();
+        let backlog = (|| -> Result<BTreeSet<String>> {
+            let db = app.db.lock().unwrap();
+            let mut days = crate::paper::outstanding(&db, &app.cfg)?;
+            let mut query=db.prepare("SELECT DISTINCT date(a.obs/1000,'unixepoch','+8 hours') AS market_day FROM aviation a JOIN aviation_quotes q ON q.report=a.id WHERE q.offset_ms=0 AND json_extract(q.payload,'$.bracket') IS NOT NULL AND NOT EXISTS(SELECT 1 FROM labels l WHERE l.day=date(a.obs/1000,'unixepoch','+8 hours'))")?;
+            for day in query.query_map([], |row| row.get::<_, String>(0))? {
+                days.insert(day?);
+            }
+            Ok(days)
+        })();
+        match backlog {
+            Ok(days) => market_days.extend(days),
+            Err(err) => errors.push(err.to_string()),
+        }
+        for day in market_days {
             match market_one(&app, &day).await {
                 Ok(tokens) => ids.extend(tokens),
                 Err(e) => errors.push(format!("{day}: {e:#}")),

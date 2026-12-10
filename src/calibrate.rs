@@ -27,23 +27,34 @@ pub fn slot(day: &str, ts: i64) -> Option<(&'static str, bool)> {
 struct Day {
     pairs: Vec<(f64, bool)>,
 }
-fn estimate(data: &[Day], indices: &[usize], p: &[f64]) -> Vec<f64> {
-    let mut successes = [0.; 10];
-    let mut totals = [0.; 10];
+fn bucket(probability: f64) -> usize {
+    if probability == 0.0 {
+        10
+    } else {
+        ((probability * 10.) as usize).min(9)
+    }
+}
+fn estimate(data: &[Day], indices: &[usize], p: &[f64], possible: &[bool]) -> Vec<f64> {
+    let mut successes = [0.; 11];
+    let mut totals = [0.; 11];
     for &i in indices {
         for &(chance, win) in &data[i].pairs {
-            let bucket = ((chance * 10.) as usize).min(9);
+            let bucket = bucket(chance);
             successes[bucket] += u8::from(win) as f64;
             totals[bucket] += 1.;
         }
     }
     let mut values: Vec<_> = p
         .iter()
-        .map(|&v| {
-            if v <= 0. {
+        .zip(possible)
+        .map(|(&v, &possible)| {
+            if !possible {
                 return 0.;
             }
-            let j = ((v * 10.) as usize).min(9);
+            let j = bucket(v);
+            if v == 0. {
+                return (0.5 + successes[j]) / (16. + totals[j]);
+            }
             (v * 15. + successes[j]) / (15. + totals[j])
         })
         .collect();
@@ -95,7 +106,14 @@ pub fn calibration(
                 pairs: ps
                     .iter()
                     .zip(labels)
-                    .filter_map(|(x, l)| Some((x.as_f64()?, l.as_str()? == w)))
+                    .enumerate()
+                    .filter_map(|(index, (x, l))| {
+                        let chance = x.as_f64()?;
+                        let allowed = v["baselines"]["possible"][index]
+                            .as_bool()
+                            .unwrap_or(chance > 0.);
+                        allowed.then_some((chance, l.as_str()? == w))
+                    })
                     .collect(),
             })
         }
@@ -105,6 +123,9 @@ pub fn calibration(
         return Ok(json!({"days":n,"ready":false,"required":minimum,"slot":slot}));
     }
     let mut seed = 0x9476ec34_u64;
+    let possible: Vec<_> = (0..p.len())
+        .map(|index| baselines["possible"][index].as_bool().unwrap_or(true))
+        .collect();
     let mut samples = vec![Vec::new(); p.len()];
     for _ in 0..200 {
         let mut indices = Vec::with_capacity(n);
@@ -117,7 +138,7 @@ pub fn calibration(
                 }
             }
         }
-        let row = estimate(&data, &indices, p);
+        let row = estimate(&data, &indices, p, &possible);
         for (v, x) in samples.iter_mut().zip(row) {
             v.push(x);
         }
@@ -126,6 +147,14 @@ pub fn calibration(
         s.sort_by(f64::total_cmp);
     }
     Ok(
-        json!({"days":n,"required":minimum,"ready":true,"slot":slot,"p":estimate(&data,&(0..n).collect::<Vec<_>>(),p),"lo":samples.iter().map(|x|x[9]).collect::<Vec<_>>(),"hi":samples.iter().map(|x|x[189]).collect::<Vec<_>>() }),
+        json!({"days":n,"required":minimum,"ready":true,"slot":slot,"p":estimate(&data,&(0..n).collect::<Vec<_>>(),p,&possible),"lo":samples.iter().map(|x|x[9]).collect::<Vec<_>>(),"hi":samples.iter().map(|x|x[189]).collect::<Vec<_>>() }),
     )
+}
+
+#[test]
+fn distinguishes_unsampled_temperatures_from_excluded_brackets() {
+    let chances = estimate(&[], &[], &[0., 1., 0.], &[false, true, true]);
+    assert_eq!(chances[0], 0.);
+    assert!(chances[2] > 0.);
+    assert!((chances.iter().sum::<f64>() - 1.).abs() < 1e-12);
 }

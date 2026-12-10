@@ -158,6 +158,11 @@ pub fn build_snapshot(
     });
     let ps: Vec<f64> = serde_json::from_value(forecast["m1"].clone()).unwrap_or_default();
     let names = bands.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
+    let peak = forecast["observed_peak"].as_f64().map(round_temp);
+    let possible: Vec<_> = bands
+        .iter()
+        .map(|band| band.hi.zip(peak).is_none_or(|(hi, peak)| hi >= peak))
+        .collect();
     let complete = filter.len() == 2 && forecast["models"].as_array().is_some_and(|v| v.len() == 2);
     let cal = calibrate::calibration(
         c,
@@ -168,7 +173,7 @@ pub fn build_snapshot(
         &names,
         app.cfg.calibration_days,
         complete && fresh_obs && rule == "awc-metar-v1",
-        &json!({"m0":forecast["m0"],"mid":baseline}),
+        &json!({"m0":forecast["m0"],"mid":baseline,"possible":possible}),
     )?;
     let mut reasons = Vec::new();
     if rule != "awc-metar-v1" {
@@ -214,8 +219,9 @@ pub fn publish(app: &App, last: &mut HashMap<String, i64>) -> Result<()> {
     let forecasts = forecast_inputs(&tx, ts)?;
     let mut published = 0;
     let due = crate::paper::due(&tx, &app.cfg, ts)?;
-    for delta in -1..=3 {
-        let day = days(ts, delta);
+    let mut market_days = crate::paper::outstanding(&tx, &app.cfg)?;
+    market_days.extend((-1..=3).map(|delta| days(ts, delta)));
+    for day in market_days {
         let force = local(ts).minute() == 0 && local(ts).second() < 10;
         if ts - last.get(&day).unwrap_or(&0) < app.cfg.snapshot_seconds as i64 * 1000
             && !force
@@ -254,7 +260,10 @@ pub async fn run(app: App) {
         if let Err(e) = result {
             store::health(&app.db, "决策快照", now(), Err(e));
         }
-        tokio::time::sleep(Duration::from_secs(1)).await;
+        tokio::select! {
+            _ = tokio::time::sleep(Duration::from_secs(1)) => {},
+            _ = app.observation_update.notified() => { last.remove(&days(now(), 0)); },
+        }
     }
 }
 pub fn audit_snapshot(v: &Value) -> Result<()> {

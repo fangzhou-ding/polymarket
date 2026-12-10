@@ -1,4 +1,6 @@
+mod aviation;
 mod calibrate;
+mod desk;
 mod domain;
 mod engine;
 mod feeds;
@@ -7,6 +9,7 @@ mod paper;
 mod regression;
 mod report;
 mod store;
+mod tails;
 mod web;
 use anyhow::Result;
 use feeds::App;
@@ -25,10 +28,32 @@ async fn main() -> Result<()> {
             .user_agent("shweather/1.0 research dashboard")
             .build()?,
         stream: Arc::new(Mutex::new(Default::default())),
+        observation_update: Arc::new(tokio::sync::Notify::new()),
     };
     let args: Vec<_> = std::env::args().collect();
     let flag = |f: &str| args.windows(2).find(|p| p[0] == f).map(|p| p[1].as_str());
     let cmd = args.get(1).map(String::as_str).unwrap_or("serve");
+    if cmd == "export-tails" {
+        let destination = flag("--out").ok_or_else(|| anyhow::anyhow!("需要 --out 文件路径"))?;
+        let db = app.db.lock().unwrap();
+        let at = domain::now();
+        let data = serde_json::json!({
+            "quotes": tails::current(&db, at, app.cfg.snapshot_seconds)?,
+            "history": tails::history(&db, at)?
+        });
+        let embedded = serde_json::to_string(&data)?.replace('<', "\\u003c");
+        let html = include_str!("../ui/tails.html")
+            .replace(
+                "<link rel=\"stylesheet\" href=\"/live.css\">",
+                &format!("<style>{}</style>", include_str!("../ui/live.css")),
+            )
+            .replace(
+                "const offline = null;",
+                &format!("const offline = {embedded};"),
+            );
+        std::fs::write(destination, html)?;
+        return Ok(());
+    }
     if cmd == "replay" {
         let day = flag("--date").ok_or_else(|| anyhow::anyhow!("需要 --date YYYY-MM-DD"))?;
         println!("{}", report::verify(&app.db.lock().unwrap(), day)?);
@@ -52,12 +77,19 @@ async fn main() -> Result<()> {
         ["serve", "collect", "dashboard"].contains(&cmd),
         "未知命令 {cmd}"
     );
-    let listener = tokio::net::TcpListener::bind(&app.cfg.bind).await?;
     if cmd == "dashboard" {
+        let address = flag("--bind")
+            .unwrap_or(&app.cfg.bind)
+            .parse::<std::net::SocketAddr>()?;
+        anyhow::ensure!(address.ip().is_loopback(), "观察台请绑定回环地址");
+        let listener = tokio::net::TcpListener::bind(address).await?;
         return web::serve(app, listener).await;
     }
+    let listener = tokio::net::TcpListener::bind(&app.cfg.bind).await?;
     tokio::spawn(feeds::markets(app.clone()));
     tokio::spawn(feeds::weather(app.clone()));
+    tokio::spawn(aviation::noaa_station(app.clone()));
+    tokio::spawn(aviation::skyviewor(app.clone()));
     for model in ["ecmwf_ifs025", "gfs025"] {
         tokio::spawn(feeds::forecast(app.clone(), model));
     }

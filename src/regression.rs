@@ -117,6 +117,29 @@ fn synthetic(c: &Config) -> Value {
     json!({"day":"2026-12-09","at":100000,"config":c,"bands":[band,tail],"model":{"m1":[0.7,0.3]},"calibration":{"ready":true,"p":[0.7,0.3],"lo":[0.6,0.2],"hi":[0.8,0.4]},"blocks":[],"settlement":{"platform":null}})
 }
 #[test]
+fn arriving_buy_respects_budget_after_cheap_level_disappears() {
+    let db = store::open(":memory:").unwrap();
+    let db = db.lock().unwrap();
+    let config = cfg();
+    let mut snapshot = synthetic(&config);
+    snapshot["bands"][0]["fee"] = json!(0.01);
+    snapshot["bands"][0]["yes_book"]["asks"] = json!([[0.40, 10], [0.55, 10]]);
+    paper::step(&db, &mut snapshot, &config).unwrap();
+    assert_eq!(snapshot["paper"]["pending"]["qty"], 20);
+    snapshot["bands"][0]["yes_book"]["asks"] = json!([[0.55, 20]]);
+    snapshot["at"] = json!(102000);
+    paper::step(&db, &mut snapshot, &config).unwrap();
+    for account in ["active", "hold"] {
+        assert_eq!(snapshot["paper"][account]["pos"]["Y"]["qty"], 18);
+        assert!(
+            snapshot["paper"][account]["pos"]["Y"]["cost"]
+                .as_i64()
+                .unwrap()
+                <= config.order_budget * UNIT
+        );
+    }
+}
+#[test]
 fn delayed_entry_partial_exit_and_settlement() {
     let db = store::open(":memory:").unwrap();
     let c = db.lock().unwrap();
