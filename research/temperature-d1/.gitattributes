@@ -1,0 +1,5 @@
+global-d1-60d/*.csv -text whitespace=cr-at-eol
+global-d1-60d/*.json -text whitespace=cr-at-eol
+global-d1-60d/report.md -text whitespace=cr-at-eol
+global-d1-60d/evidence.zip binary
+shanghai-d1-price-leads.csv -text whitespace=cr-at-eol

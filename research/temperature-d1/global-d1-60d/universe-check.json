@@ -1,0 +1,14 @@
+{
+  "highest": {
+    "weather_slug_count": 2940,
+    "tag_slug_count": 2940,
+    "tag_only": [],
+    "weather_only": []
+  },
+  "lowest": {
+    "weather_slug_count": 2295,
+    "tag_slug_count": 2295,
+    "tag_only": [],
+    "weather_only": []
+  }
+}

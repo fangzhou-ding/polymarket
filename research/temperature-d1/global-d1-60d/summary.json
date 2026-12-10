@@ -1,0 +1,378 @@
+{
+  "city_count": 49,
+  "hour_counts": {
+    "all": 1460,
+    "fixed": 60,
+    "week": 189,
+    "dec08": 45,
+    "depth_dec08": 45
+  },
+  "total_events": 5235,
+  "settled_events": 5227,
+  "missing_settlement": [
+    "highest-temperature-in-chicago-on-december-6-2026",
+    "highest-temperature-in-ankara-on-december-9-2026",
+    "lowest-temperature-in-seattle-on-december-9-2026",
+    "lowest-temperature-in-los-angeles-on-december-9-2026",
+    "highest-temperature-in-seattle-on-december-9-2026",
+    "highest-temperature-in-denver-on-december-9-2026",
+    "highest-temperature-in-los-angeles-on-december-9-2026",
+    "highest-temperature-in-san-francisco-on-december-9-2026"
+  ],
+  "kinds": {
+    "highest": {
+      "cities": 49,
+      "events": 2934,
+      "bands": 32274,
+      "focus_events": 49,
+      "focus_bands": 539,
+      "week_events": 342,
+      "week_bands": 3762,
+      "marks": {
+        "observed_bands": 32274,
+        "candidates": 18937,
+        "winners": 52,
+        "fraction": 0.0027459470877118867
+      },
+      "all": {
+        "observed_bands": 31851,
+        "candidates": 15092,
+        "winners": 16,
+        "fraction": 0.0010601643254704478,
+        "total_first_snapshot_cost": "7282.4158000000",
+        "avg_first_snapshot_cost": "0.4825348396501457725947521866",
+        "redemption": 1600,
+        "theoretical_pnl": "-5682.4158000000",
+        "edge_candidates": 4985,
+        "edge_winners": 2,
+        "winner_examples": [
+          [
+            "highest",
+            "tokyo",
+            "2026-12-06",
+            "21°C or higher",
+            "2026-12-05T16:53:28.774+09:00",
+            "0.1240000000"
+          ],
+          [
+            "highest",
+            "warsaw",
+            "2026-10-24",
+            "11°C",
+            "2026-10-23T18:35:10.289+02:00",
+            "0.6200000000"
+          ],
+          [
+            "highest",
+            "seoul",
+            "2026-10-12",
+            "28°C",
+            "2026-10-11T03:25:24.580+09:00",
+            "0.4000"
+          ]
+        ]
+      },
+      "fixed": {
+        "observed_bands": 16806,
+        "candidates": 4515,
+        "winners": 2,
+        "fraction": 0.00044296788482834997,
+        "total_first_snapshot_cost": "1577.4049200000",
+        "avg_first_snapshot_cost": "0.3493698604651162790697674419",
+        "redemption": 200,
+        "theoretical_pnl": "-1377.4049200000",
+        "edge_candidates": 1591,
+        "edge_winners": 1,
+        "winner_examples": [
+          [
+            "highest",
+            "munich",
+            "2026-10-20",
+            "9°C",
+            "2026-10-19T11:36:57.961+02:00",
+            "0.5371000000"
+          ],
+          [
+            "highest",
+            "istanbul",
+            "2026-10-20",
+            "13°C or below",
+            "2026-10-19T12:22:21.409+03:00",
+            "0.3060000000"
+          ]
+        ]
+      },
+      "week": {
+        "observed_bands": 3586,
+        "candidates": 1309,
+        "winners": 1,
+        "fraction": 0.0007639419404125286,
+        "total_first_snapshot_cost": "606.2958300000",
+        "avg_first_snapshot_cost": "0.4631748128342245989304812834",
+        "redemption": 100,
+        "theoretical_pnl": "-506.2958300000",
+        "edge_candidates": 438,
+        "edge_winners": 1,
+        "winner_examples": [
+          [
+            "highest",
+            "tokyo",
+            "2026-12-06",
+            "21°C or higher",
+            "2026-12-05T16:53:28.774+09:00",
+            "0.1240000000"
+          ]
+        ]
+      },
+      "dec08": {
+        "observed_bands": 539,
+        "candidates": 234,
+        "winners": 0,
+        "fraction": 0.0,
+        "total_first_snapshot_cost": "110.2286100000",
+        "avg_first_snapshot_cost": "0.4710624358974358974358974359",
+        "redemption": 0,
+        "theoretical_pnl": "-110.2286100000",
+        "edge_candidates": 78,
+        "edge_winners": 0,
+        "winner_examples": []
+      },
+      "dec08_depth": {
+        "observed_bands": 539,
+        "candidates": 258,
+        "winners": 0,
+        "fraction": 0.0
+      },
+      "dec08_possible": {
+        "observed_bands": 539,
+        "candidates": 317,
+        "winners": 0,
+        "fraction": 0.0
+      }
+    },
+    "lowest": {
+      "cities": 45,
+      "events": 2293,
+      "bands": 25223,
+      "focus_events": 30,
+      "focus_bands": 330,
+      "week_events": 210,
+      "week_bands": 2310,
+      "marks": {
+        "observed_bands": 25223,
+        "candidates": 3496,
+        "winners": 6,
+        "fraction": 0.0017162471395881006
+      },
+      "all": {
+        "observed_bands": 24304,
+        "candidates": 550,
+        "winners": 1,
+        "fraction": 0.0018181818181818182,
+        "total_first_snapshot_cost": "351.7671100000",
+        "avg_first_snapshot_cost": "0.6395765636363636363636363636",
+        "redemption": 100,
+        "theoretical_pnl": "-251.7671100000",
+        "edge_candidates": 201,
+        "edge_winners": 0,
+        "winner_examples": [
+          [
+            "lowest",
+            "hong-kong",
+            "2026-11-28",
+            "21°C",
+            "2026-11-27T05:04:23.138+08:00",
+            "0.9000"
+          ]
+        ]
+      },
+      "fixed": {
+        "observed_bands": 8719,
+        "candidates": 73,
+        "winners": 0,
+        "fraction": 0.0,
+        "total_first_snapshot_cost": "41.0935300000",
+        "avg_first_snapshot_cost": "0.5629250684931506849315068493",
+        "redemption": 0,
+        "theoretical_pnl": "-41.0935300000",
+        "edge_candidates": 30,
+        "edge_winners": 0,
+        "winner_examples": []
+      },
+      "week": {
+        "observed_bands": 1964,
+        "candidates": 68,
+        "winners": 0,
+        "fraction": 0.0,
+        "total_first_snapshot_cost": "36.8395000000",
+        "avg_first_snapshot_cost": "0.5417573529411764705882352941",
+        "redemption": 0,
+        "theoretical_pnl": "-36.8395000000",
+        "edge_candidates": 21,
+        "edge_winners": 0,
+        "winner_examples": []
+      },
+      "dec08": {
+        "observed_bands": 330,
+        "candidates": 6,
+        "winners": 0,
+        "fraction": 0.0,
+        "total_first_snapshot_cost": "2.8500000000",
+        "avg_first_snapshot_cost": "0.4750000000",
+        "redemption": 0,
+        "theoretical_pnl": "-2.8500000000",
+        "edge_candidates": 3,
+        "edge_winners": 0,
+        "winner_examples": []
+      },
+      "dec08_depth": {
+        "observed_bands": 330,
+        "candidates": 6,
+        "winners": 0,
+        "fraction": 0.0
+      },
+      "dec08_possible": {
+        "observed_bands": 330,
+        "candidates": 19,
+        "winners": 0,
+        "fraction": 0.0
+      }
+    },
+    "combined": {
+      "cities": 49,
+      "events": 5227,
+      "bands": 57497,
+      "focus_events": 79,
+      "focus_bands": 869,
+      "week_events": 552,
+      "week_bands": 6072,
+      "marks": {
+        "observed_bands": 57497,
+        "candidates": 22433,
+        "winners": 58,
+        "fraction": 0.0025854767529978158
+      },
+      "all": {
+        "observed_bands": 56155,
+        "candidates": 15642,
+        "winners": 17,
+        "fraction": 0.001086817542513745,
+        "total_first_snapshot_cost": "7634.1829100000",
+        "avg_first_snapshot_cost": "0.4880567005498018156246004347",
+        "redemption": 1700,
+        "theoretical_pnl": "-5934.1829100000",
+        "edge_candidates": 5186,
+        "edge_winners": 2,
+        "winner_examples": [
+          [
+            "highest",
+            "tokyo",
+            "2026-12-06",
+            "21°C or higher",
+            "2026-12-05T16:53:28.774+09:00",
+            "0.1240000000"
+          ],
+          [
+            "highest",
+            "warsaw",
+            "2026-10-24",
+            "11°C",
+            "2026-10-23T18:35:10.289+02:00",
+            "0.6200000000"
+          ],
+          [
+            "highest",
+            "seoul",
+            "2026-10-12",
+            "28°C",
+            "2026-10-11T03:25:24.580+09:00",
+            "0.4000"
+          ]
+        ]
+      },
+      "fixed": {
+        "observed_bands": 25525,
+        "candidates": 4588,
+        "winners": 2,
+        "fraction": 0.00043591979075850045,
+        "total_first_snapshot_cost": "1618.4984500000",
+        "avg_first_snapshot_cost": "0.3527677528334786399302528335",
+        "redemption": 200,
+        "theoretical_pnl": "-1418.4984500000",
+        "edge_candidates": 1621,
+        "edge_winners": 1,
+        "winner_examples": [
+          [
+            "highest",
+            "munich",
+            "2026-10-20",
+            "9°C",
+            "2026-10-19T11:36:57.961+02:00",
+            "0.5371000000"
+          ],
+          [
+            "highest",
+            "istanbul",
+            "2026-10-20",
+            "13°C or below",
+            "2026-10-19T12:22:21.409+03:00",
+            "0.3060000000"
+          ]
+        ]
+      },
+      "week": {
+        "observed_bands": 5550,
+        "candidates": 1377,
+        "winners": 1,
+        "fraction": 0.0007262164124909223,
+        "total_first_snapshot_cost": "643.1353300000",
+        "avg_first_snapshot_cost": "0.4670554320987654320987654321",
+        "redemption": 100,
+        "theoretical_pnl": "-543.1353300000",
+        "edge_candidates": 459,
+        "edge_winners": 1,
+        "winner_examples": [
+          [
+            "highest",
+            "tokyo",
+            "2026-12-06",
+            "21°C or higher",
+            "2026-12-05T16:53:28.774+09:00",
+            "0.1240000000"
+          ]
+        ]
+      },
+      "dec08": {
+        "observed_bands": 869,
+        "candidates": 240,
+        "winners": 0,
+        "fraction": 0.0,
+        "total_first_snapshot_cost": "113.0786100000",
+        "avg_first_snapshot_cost": "0.4711608750",
+        "redemption": 0,
+        "theoretical_pnl": "-113.0786100000",
+        "edge_candidates": 81,
+        "edge_winners": 0,
+        "winner_examples": []
+      },
+      "dec08_depth": {
+        "observed_bands": 869,
+        "candidates": 264,
+        "winners": 0,
+        "fraction": 0.0
+      },
+      "dec08_possible": {
+        "observed_bands": 869,
+        "candidates": 336,
+        "winners": 0,
+        "fraction": 0.0
+      }
+    }
+  },
+  "shanghai_check": {
+    "compared": 660,
+    "threshold_disagreements": 0,
+    "signal_count": 403
+  },
+  "processed_marks": 57497
+}
