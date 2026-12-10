@@ -207,6 +207,12 @@ cargo build --release
 
 ## 10. 评审记录
 
+上海最低温前一晚 21:00 选取前三档的实验覆盖 233 个合约日，按日列出了选档、结算赢家和缺失记录。[逐日命中率](research/shanghai-low-2100/report.md) · [输入数据与离线复算](research/shanghai-low-2100/README.md)
+
+前晚 20:00 买入的实验分别计算了持有到结算的模拟盈亏和次晨按可见盘口退出的结果。[前三档持有到结算](research/shanghai-low-exit/top3-settlement-2000.md) · [气象验证、盘口回放与 Rust 接入计划](research/shanghai-low-exit/README.md)
+
+[2026-12-10 活跃天气市场快照](research/weather-markets-20261210-202544.md) · [当日部署核查记录](research/deployment-check-2026-12-10.md)
+
 | 版本 | 日期 | 状态 | 变更或待办 |
 | --- | --- | --- | --- |
 | v0.1 | 2026-12-09 | 待审核 | 首稿。优先确认 D1–D5，尤其是数据预算、账户限额及观察期。 |
